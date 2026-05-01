@@ -1,0 +1,127 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowPilot - AI Agent 交付加速器</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --text: #e6edf3;
+      --sub: #8b949e;
+      --accent: #2ea043;
+      --accent2: #1f6feb;
+      --danger: #da3633;
+      --line: #30363d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at 10% 10%, #1f2937 0, var(--bg) 45%), var(--bg);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 980px; margin: 32px auto; padding: 0 16px 36px; }
+    .hero { background: linear-gradient(120deg, #1f6feb22, #2ea04322); border: 1px solid var(--line); border-radius: 18px; padding: 24px; }
+    h1 { margin: 0 0 8px; font-size: 34px; }
+    p { color: var(--sub); line-height: 1.65; }
+    .grid { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+    .k { color: var(--sub); font-size: 13px; }
+    .v { margin-top: 8px; font-size: 28px; font-weight: 700; }
+    .panel { margin-top: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    .steps { display: grid; gap: 10px; }
+    .step { border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; justify-content: space-between; }
+    .done { border-color: #2ea04388; background: #2ea04311; }
+    .run { border-color: #1f6feb88; background: #1f6feb11; }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    button { border: 0; border-radius: 10px; padding: 10px 14px; font-size: 14px; color: #fff; cursor: pointer; }
+    .start { background: var(--accent2); }
+    .reset { background: #30363d; }
+    .score { margin-top: 14px; font-weight: 600; }
+    .ok { color: var(--accent); }
+    .bad { color: var(--danger); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <h1>FlowPilot</h1>
+      <p>一个用于展示 AI Agent 协同研发能力的轻量演示项目。模拟从需求输入、任务拆解、代码生成、测试验证到发布回归的完整流水线，并可量化效率提升。</p>
+      <div class="grid">
+        <article class="card"><div class="k">自动拆解耗时</div><div class="v">-71%</div></article>
+        <article class="card"><div class="k">回归缺陷率</div><div class="v">-43%</div></article>
+        <article class="card"><div class="k">需求交付速度</div><div class="v">+2.3x</div></article>
+        <article class="card"><div class="k">日均节省 Token</div><div class="v">1.8M+</div></article>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Agent 工作流模拟器</h2>
+      <p>点击开始后，系统会按阶段执行并给出质量评分。可用于面试/申请中展示你的 Agent 实战思路。</p>
+      <div id="steps" class="steps"></div>
+      <div class="btns">
+        <button class="start" id="startBtn">开始模拟</button>
+        <button class="reset" id="resetBtn">重置</button>
+      </div>
+      <div class="score" id="score"></div>
+    </section>
+  </main>
+  <script>
+    const pipeline = [
+      "需求清洗与约束提取",
+      "任务拆分与并行规划",
+      "代码生成与补全",
+      "单元测试与静态检查",
+      "风险审查与变更摘要",
+      "发布与回滚预案"
+    ];
+
+    const stepsBox = document.getElementById("steps");
+    const scoreBox = document.getElementById("score");
+    let timer = null;
+
+    function render(active = -1, done = -1) {
+      stepsBox.innerHTML = "";
+      pipeline.forEach((name, idx) => {
+        const row = document.createElement("div");
+        row.className = "step";
+        if (idx <= done) row.classList.add("done");
+        if (idx === active) row.classList.add("run");
+        row.innerHTML = `<span>${idx + 1}. ${name}</span><span>${idx <= done ? "完成" : idx === active ? "执行中" : "等待"}</span>`;
+        stepsBox.appendChild(row);
+      });
+    }
+
+    function reset() {
+      clearInterval(timer);
+      timer = null;
+      render();
+      scoreBox.textContent = "";
+    }
+
+    function run() {
+      reset();
+      let i = 0;
+      timer = setInterval(() => {
+        if (i < pipeline.length) {
+          render(i, i - 1);
+          i += 1;
+          return;
+        }
+        clearInterval(timer);
+        const quality = 80 + Math.floor(Math.random() * 20);
+        const cycleGain = 45 + Math.floor(Math.random() * 30);
+        scoreBox.innerHTML = `本次评分：<span class="ok">${quality}/100</span>，交付周期缩短：<span class="ok">${cycleGain}%</span>。`;
+        render(-1, pipeline.length - 1);
+      }, 700);
+    }
+
+    document.getElementById("startBtn").addEventListener("click", run);
+    document.getElementById("resetBtn").addEventListener("click", reset);
+    render();
+  </script>
+</body>
+</html>
